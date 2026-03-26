@@ -192,10 +192,31 @@ export const SetFeishuConnectorConfigSchema = Type.Object({
 });
 
 /**
+ * 设置钉钉连接器配置 Schema
+ */
+export const SetDingtalkConnectorConfigSchema = Type.Object({
+  clientId: Type.String({
+    description: '钉钉应用 Client ID（新版）或 AppKey（旧版）',
+  }),
+  
+  clientSecret: Type.String({
+    description: '钉钉应用 Client Secret（新版）或 AppSecret（旧版）',
+  }),
+  
+  enabled: Type.Optional(Type.Boolean({
+    description: '是否启用钉钉连接器（默认：false）',
+    default: false,
+  })),
+});
+
+/**
  * 启用/禁用连接器 Schema
  */
 export const SetConnectorEnabledSchema = Type.Object({
-  connectorId: Type.Literal('feishu', { description: '飞书连接器' }),
+  connectorId: Type.Union([
+    Type.Literal('feishu', { description: '飞书连接器' }),
+    Type.Literal('dingtalk', { description: '钉钉连接器' }),
+  ]),
   
   enabled: Type.Boolean({
     description: '是否启用连接器（true=启用，false=禁用）',

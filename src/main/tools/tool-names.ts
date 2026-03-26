@@ -49,6 +49,7 @@ export const TOOL_NAMES = {
   API_SET_IMAGE_GENERATION_CONFIG: 'api_set_image_generation_config',
   API_SET_WEB_SEARCH_CONFIG: 'api_set_web_search_config',
   API_SET_FEISHU_CONNECTOR_CONFIG: 'api_set_feishu_connector_config',
+  API_SET_DINGTALK_CONNECTOR_CONFIG: 'api_set_dingtalk_connector_config',
   API_SET_CONNECTOR_ENABLED: 'api_set_connector_enabled',
   API_GET_PAIRING_RECORDS: 'api_get_pairing_records',
   API_APPROVE_PAIRING: 'api_approve_pairing',

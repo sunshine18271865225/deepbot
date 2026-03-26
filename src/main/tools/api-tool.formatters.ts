@@ -63,9 +63,10 @@ export function formatGetConfigResult(result: any): string {
   if (result.connectors !== undefined) {
     message += `📡 外部通讯配置：\n`;
     
-    // 定义所有支持的连接器（目前只有飞书）
+    // 定义所有支持的连接器
     const supportedConnectors = [
-      { id: 'feishu', name: '飞书' },
+      { id: 'feishu', name: '飞书', keys: ['appId', 'appSecret'] },
+      { id: 'dingtalk', name: '钉钉', keys: ['clientId', 'clientSecret'] },
     ];
     
     if (result.connectors && result.connectors.length > 0) {
@@ -81,8 +82,9 @@ export function formatGetConfigResult(result: any): string {
         if (config) {
           message += `  • ${connector.name} (${connector.id}):\n`;
           message += `    - 状态: ${config.enabled ? '✅ 已启用' : '⏸️ 已禁用'}\n`;
-          message += `    - App ID: ${config.config?.appId ? '已配置' : '未配置'}\n`;
-          message += `    - App Secret: ${config.config?.appSecret ? '已配置' : '未配置'}\n`;
+          for (const key of connector.keys) {
+            message += `    - ${key}: ${config.config?.[key] ? '已配置' : '未配置'}\n`;
+          }
         } else {
           message += `  • ${connector.name} (${connector.id}): ❌ 未配置\n`;
         }
@@ -295,6 +297,21 @@ export function formatSetFeishuConnectorConfigResult(params: any, enabled: boole
   return message;
 }
 
+/**
+ * 格式化设置钉钉连接器配置的结果消息
+ */
+export function formatSetDingtalkConnectorConfigResult(params: any, enabled: boolean): string {
+  let message = `✅ 钉钉连接器配置已更新\n\n`;
+  
+  message += `  • Client ID: ${params.clientId}\n`;
+  message += `  • Client Secret: 已设置\n`;
+  message += `  • 状态: ${enabled ? '✅ 已启用' : '⏸️ 已禁用'}\n`;
+  
+  message += `\n⚠️ 注意：配置已保存，${enabled ? '钉钉连接器将在下次启动时生效' : '需要启用后才能使用'}`;
+  
+  return message;
+}
+
 
 /**
  * 格式化启用/禁用连接器的结果消息
@@ -302,6 +319,7 @@ export function formatSetFeishuConnectorConfigResult(params: any, enabled: boole
 export function formatSetConnectorEnabledResult(params: { connectorId: string; enabled: boolean }): string {
   const connectorNames: Record<string, string> = {
     feishu: '飞书',
+    dingtalk: '钉钉',
   };
   
   const connectorName = connectorNames[params.connectorId] || params.connectorId;
@@ -394,6 +412,7 @@ export function formatApprovePairingResult(
 ): string {
   const connectorNames: Record<string, string> = {
     feishu: '飞书',
+    dingtalk: '钉钉',
   };
   
   const connectorName = connectorNames[record.connectorId] || record.connectorId;
@@ -411,6 +430,7 @@ export function formatApprovePairingResult(
 export function formatRejectPairingResult(connectorId: string, userId: string): string {
   const connectorNames: Record<string, string> = {
     feishu: '飞书',
+    dingtalk: '钉钉',
   };
   
   const connectorName = connectorNames[connectorId] || connectorId;

@@ -59,11 +59,52 @@ export async function handleSetFeishuConnectorConfig(
 }
 
 /**
+ * 设置钉钉连接器配置
+ */
+export async function handleSetDingtalkConnectorConfig(
+  params: {
+    clientId: string;
+    clientSecret: string;
+    enabled?: boolean;
+  },
+  signal?: AbortSignal
+): Promise<ToolResult> {
+  try {
+    logger.info('设置钉钉连接器配置');
+    
+    checkAbortSignal(signal, '设置配置');
+    
+    const store = await getSystemConfigStore();
+    
+    // 构建配置对象（兼容旧版 appKey/appSecret）
+    const config = {
+      clientId: params.clientId,
+      clientSecret: params.clientSecret,
+      // 兼容旧版
+      appKey: params.clientId,
+      appSecret: params.clientSecret,
+    };
+    
+    const enabled = params.enabled !== undefined ? params.enabled : false;
+    
+    // 保存配置
+    store.saveConnectorConfig('dingtalk', '钉钉', config, enabled);
+    
+    return createSuccessResponse(
+      formatters.formatSetDingtalkConnectorConfigResult(params, enabled),
+      { config, enabled }
+    );
+  } catch (error) {
+    return createErrorResponse(error, '设置钉钉连接器配置');
+  }
+}
+
+/**
  * 启用/禁用连接器
  */
 export async function handleSetConnectorEnabled(
   params: {
-    connectorId: 'feishu';
+    connectorId: 'feishu' | 'dingtalk';
     enabled: boolean;
   },
   signal?: AbortSignal
@@ -126,7 +167,7 @@ export async function handleSetConnectorEnabled(
  */
 export async function handleGetPairingRecords(
   params: {
-    connectorId?: 'feishu';
+    connectorId?: 'feishu' | 'dingtalk';
   },
   signal?: AbortSignal
 ): Promise<ToolResult> {
@@ -143,6 +184,7 @@ export async function handleGetPairingRecords(
     // 添加 connectorName 并转换时间格式
     const connectorNames: Record<string, string> = {
       feishu: '飞书',
+      dingtalk: '钉钉',
       wechat: '微信',
     };
     
@@ -235,7 +277,7 @@ export async function handleApprovePairing(
  */
 export async function handleRejectPairing(
   params: {
-    connectorId: 'feishu';
+    connectorId: 'feishu' | 'dingtalk';
     userId: string;
   },
   signal?: AbortSignal

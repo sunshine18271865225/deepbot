@@ -21,6 +21,7 @@ import { setGatewayInstance } from './tools/scheduled-task-tool';
 import type { GatewayMessage } from '../types/connector';
 import { ConnectorManager } from './connectors/connector-manager';
 import { FeishuConnector } from './connectors/feishu/feishu-connector';
+import { DingtalkConnector } from './connectors/dingtalk/dingtalk-connector';
 import { SessionManager } from './session/session-manager';
 import { GatewayTabManager } from './gateway-tab';
 import { GatewayConnectorHandler } from './gateway-connector';
@@ -69,6 +70,11 @@ export class Gateway {
     const feishuConnector = new FeishuConnector(this.connectorManager);
     this.connectorManager.registerConnector(feishuConnector);
     console.log('[Gateway] ✅ 飞书连接器已注册');
+
+    // 注册钉钉连接器
+    const dingtalkConnector = new DingtalkConnector(this.connectorManager);
+    this.connectorManager.registerConnector(dingtalkConnector);
+    console.log('[Gateway] ✅ 钉钉连接器已注册');
     
     // 设置 Gateway 实例供 scheduled-task-tool 使用
     setGatewayInstance(this);

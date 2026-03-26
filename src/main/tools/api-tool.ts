@@ -105,6 +105,17 @@ export const apiToolPlugin: ToolPlugin = {
         },
       },
       
+      // 设置钉钉连接器配置
+      {
+        name: TOOL_NAMES.API_SET_DINGTALK_CONNECTOR_CONFIG,
+        label: '设置钉钉连接器配置',
+        description: '配置钉钉连接器。设置 Client ID 和 Client Secret。配置后需要启用才能使用',
+        parameters: schemas.SetDingtalkConnectorConfigSchema,
+        execute: async (_toolCallId: string, args: any, signal?: AbortSignal) => {
+          return handlers.handleSetDingtalkConnectorConfig(args, signal);
+        },
+      },
+      
       // 启用/禁用连接器
       {
         name: TOOL_NAMES.API_SET_CONNECTOR_ENABLED,
